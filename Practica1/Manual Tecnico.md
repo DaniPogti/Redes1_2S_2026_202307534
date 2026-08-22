@@ -32,7 +32,7 @@ El MDF se ubicó dentro del **Data Center** con un espacio de 4m x 7m. Aunque no
 
 ## 3. Justificación de la topología física seleccionada por cada departamento
 Para todos los departamentos se seleccionó la topología física en **Estrella**.
-*   **Justificación:** Esta topología concentra las conexiones en el switch del departamento. En términos de tolerancia a fallos, si un cable horizontal se daña, solo afecta a un host, manteniendo intacta la criticidad del segmento. Además, facilita la escalabilidad permitiendo agregar nuevos nodos al switch sin interrumpir el servicio, logrando un balance óptimo costo/beneficio frente a opciones como la malla (demasiado costosa para terminales) o el bus (obsoleta y propensa a colisiones).
+*   **Justificación:** Esta topología concentra las conexiones en el switch de cada departamento, soportando eficientemente el **número de hosts** proyectado (hasta 10 nodos por área). En términos de tolerancia a fallos, si un cable horizontal se daña, solo afecta a un host individual, manteniendo intacta la **criticidad del segmento** para el resto de los usuarios del departamento. Además, facilita la escalabilidad permitiendo agregar nuevos nodos al switch sin interrumpir el servicio, logrando un balance óptimo de costo y beneficio frente a opciones como la malla que es demasiado costosa para terminales o el bus que es vieja y propensa a colisiones.
 
 ## 4. Tabla con el tipo y categoría de cable utilizado por segmento
 | Segmento de Red | Medio y Categoría Seleccionada | Justificación Técnica |
@@ -77,16 +77,18 @@ El consumo estimado del equipo activo (red) es el siguiente:
 Se requiere un **UPS de 1000 VA (1 kVA)**, que proporciona alrededor de 600W a 800W reales, otorgando un factor de seguridad del 200% y garantizando un tiempo de autonomía de 20 a 30 minutos para la red ante cortes comerciales.
 
 ## 11. Enlaces, Straight-Through/Crossover y Disposición de pines
-Se utilizará el estándar **T568B** de manera uniforme.
+Se utilizará principalmente el estándar **T568B** de manera uniforme, aplicando cableado cruzado únicamente en interconexiones específicas sin Auto-MDIX.
 
 **Tabla indicando tipo de enlace:**
 | Origen | Destino | Tipo de Cable | Justificación Técnica |
 | :--- | :--- | :--- | :--- |
-| PC/Laptop/Servidor | Toma de pared / Switch | Straight-through | Conexión entre dispositivos que operan en diferentes capas del modelo OSI. |
-| Switch Depto (Uplink) | Patch Panel (Switch MDF) | Straight-through | Los puertos modernos soportan Auto-MDIX, ajustando automáticamente los pares de transmisión/recepción sin requerir cable cruzado. |
+| PC/Laptop/Servidor | Toma de pared / Switch | **Straight-through** | Conexión estándar entre dispositivos que operan en diferentes capas del modelo OSI (Capa end-device a Capa 2). Ambos extremos usan T568B. |
+| Switch Depto (Legacy) | Patch Panel (Switch MDF) | **Crossover (Cruzado)** | Requerido normativamente al interconectar dos dispositivos de la misma capa (Switch a Switch) en caso de que los puertos carezcan o tengan deshabilitada la función Auto-MDIX. Un extremo usa T568A y el otro T568B. |
 
 **Disposición de pines (Documentación de Capa 1):**
-| Pin | T568B (Usado en Straight-through) | T568A (Para referencia Crossover) |
+Para el cable **Straight-Through**, ambos extremos llevarán la configuración T568B. Para armar el cable **Crossover**, un extremo se ponchará con la norma T568A y el otro con la norma T568B.
+
+| Pin | T568B (Extremo estándar) | T568A (Extremo secundario para Crossover) |
 | :--- | :--- | :--- |
 | 1 | Blanco/Naranja | Blanco/Verde |
 | 2 | Naranja | Verde |
@@ -98,7 +100,6 @@ Se utilizará el estándar **T568B** de manera uniforme.
 | 8 | Marrón | Marrón |
 
 ## 12. Tabla de etiquetado de cables
-*Ejemplo del esquema utilizado para los primeros puertos.*
 
 | Segmento | Etiqueta en Extremo A | Etiqueta en Extremo B | Descripción |
 | :--- | :--- | :--- | :--- |
