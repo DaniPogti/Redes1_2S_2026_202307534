@@ -64,15 +64,68 @@ Enlace al Core: Cable de Cobre Directo de SW_PROD_ACC (Gigabit0/1) a SW_CORE (Gi
 
 # Configuraciones 
 
-# SW_CORE
+## SW_CORE
 
-'''
-
+```
 enable
 configure terminal
 hostname SW_CORE
 vtp mode server
 vtp domain Smart_3
 vtp password proyecto12S2026
+```
 
-'''
+### Crear las VLANs SW_CORE
+VLANs terminen en tu último dígito de carnet, que es el 4
+
+Cambiar la VLAN nativa de todos los enlaces troncales del campus a la VLAN 9X
+
+```
+vlan 14
+name Gerencia
+vlan 24
+name Investigacion
+vlan 34
+name Produccion
+vlan 44
+name Servidores
+vlan 54
+name Visitantes
+vlan 94
+name Nativa
+exit
+do show vlan brief
+```
+
+![alt text](image.png)
+
+### Configurar los Enlaces Troncales del SW_CORE
+Para que las VLANs viajen hacia los otros edificios, los puertos del SW_CORE que conectan a los demás switches deben convertirse en Trunks Troncales.
+
+configurar los puertos Gigabit
+
+```
+interface range GigabitEthernet 1/0/1 - 6
+switchport trunk encapsulation dot1q
+switchport mode trunk
+switchport trunk native vlan 94
+exit
+```
+
+![alt text](image-1.png)
+
+## SW_ACCESO_SRV
+
+```
+enable
+configure terminal
+hostname SW_ACCESO_SRV
+vtp mode client
+vtp domain Smart_3
+vtp password proyecto12S2026
+interface range GigabitEthernet 0/1 - 2
+switchport mode trunk
+switchport trunk native vlan 94
+exit
+exit
+```
