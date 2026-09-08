@@ -1,0 +1,63 @@
+# CENTRO DE DATOS AREA 1
+Corazón de la red y la granja de servidores
+## CONEXIONES
+
+SRV_1 (FastEthernet0) a SW_ACCESO_SRV (FastEthernet0/1).
+
+SRV_2 (FastEthernet0) a SW_ACCESO_SRV (FastEthernet0/2).
+
+SRV_3 (FastEthernet0) a SW_ACCESO_SRV (FastEthernet0/3).
+
+SRV_4 (FastEthernet0) a SW_ACCESO_SRV (FastEthernet0/4).
+
+Desde SW_ACCESO_SRV (GigabitEthernet0/1) hasta SW_CORE (GigabitEthernet1/0/1).
+
+Desde SW_ACCESO_SRV (GigabitEthernet0/2) hasta SW_CORE (GigabitEthernet1/0/2).
+
+# CENTRO INVESTIGACION Y DESARROLLO I+D AREA 2
+Alta disponibilidad en forma de anillo/triángulo y mayor ancho de banda.
+
+## CONEXIONES
+
+De SW_ID_DIST (FastEthernet0/23) a SW_ID_ALA_A (FastEthernet0/23).
+
+De SW_ID_DIST (FastEthernet0/24) a SW_ID_ALA_B (FastEthernet0/24).
+
+De SW_ID_ALA_A (FastEthernet0/22) a SW_ID_ALA_B (FastEthernet0/22).
+
+Conecta 4 PCs a los puertos FastEthernet 1 al 4 de SW_ID_ALA_A, y las otras 4 PCs a los puertos 1 al 4 de SW_ID_ALA_B.
+
+Dos Cables de Cobre Directo para unir SW_ID_DIST con el SW_CORE formando otro EtherChannel LACP para multiplicar la capacidad:  
+
+Cable 1: De SW_ID_DIST (Gigabit0/1) a SW_CORE (Gigabit1/1/3).
+Cable 2: De SW_ID_DIST (Gigabit0/2) a SW_CORE (Gigabit1/1/4).
+
+# EDIFICIO CORPORATIVO AREA 3
+Alberga empleados y visitantes, separados físicamente en dos alas.
+
+## CONEXIONES
+
+Para que las laptops se conecten al AP con módulo "WPC300N" inalámbrico
+
+De SW_CORP_DIST (FastEthernet0/1) a SW_CORP_ALA1 (FastEthernet0/1).
+De SW_CORP_DIST (FastEthernet0/2) a SW_CORP_ALA2 (FastEthernet0/1).
+De SW_CORP_ALA1 (FastEthernet0/24) a SW_CORP_ALA2 (FastEthernet0/24).
+
+Cable directo del AP_VISITANTES (Port 0) a SW_CORP_ALA1 (FastEthernet0/10).
+
+Cable directo para conectar 2 PCs de Gerencia a los puertos Fa0/2 y Fa0/3 del Ala 1.
+
+Cable directo para conectar las otras 2 PCs a los puertos Fa0/2 y Fa0/3 del Ala 2.
+
+Enlace al Core: Cable de Cobre Directo de SW_CORP_DIST (Gigabit0/1) a SW_CORE (Gigabit1/0/5).
+
+# PLANTA DE PRODUCCION LEGACY AREA 4
+Simular tecnología antigua con un dominio de colisión enorme.
+
+## CONEXIONES
+
+Usa Cable de Cobre Cruzado para conectar el HUB_LEGACY (Port 0) al SW_PROD_ACC(FastEthernet0/1).
+
+Cobre Directo para conectar las 3 máquinas a los puertos restantes del HUB_LEGACY
+
+Enlace al Core: Cable de Cobre Directo de SW_PROD_ACC (Gigabit0/1) a SW_CORE (Gigabit1/0/6).
