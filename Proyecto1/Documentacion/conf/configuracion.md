@@ -306,3 +306,98 @@ show interfaces trunk
 ```
 
 ![alt text](image-11.png)
+
+# Asignacion Puertos de Acceso 
+Tomar los puertos de los switches donde se conecto los dispositivos finales (PCs, Servidores, Hub y AP) y meterlos dentro de sus respectivas VLANs.
+
+Los 4 servidores deben pertenecer a la VLAN 44 (Servidores)
+
+## SW_ACCESO_SRV
+
+```
+enable
+configure terminal
+interface range FastEthernet 0/1 - 4
+switchport mode access
+switchport access vlan 44
+exit
+exit
+```
+
+![alt text](image-12.png)
+
+## SW_ID_ALA_A
+
+```
+configure terminal
+interface range FastEthernet 0/1 - 4
+switchport mode access
+switchport access vlan 24
+exit
+exit
+```
+
+![alt text](image-13.png)
+
+## SW_ID_ALA_B
+
+```
+configure terminal
+interface range FastEthernet 0/1 - 4
+switchport mode access
+switchport access vlan 24
+exit
+exit
+```
+
+![alt text](image-14.png)
+
+## SW_CORP_ALA1
+
+```
+configure terminal
+interface range FastEthernet 0/2 - 3
+switchport mode access
+switchport access vlan 14
+interface FastEthernet 0/10
+switchport mode access
+switchport access vlan 54
+exit
+exit
+```
+![alt text](image-15.png)
+
+## SW_CORP_ALA2
+
+```
+configure terminal
+interface range FastEthernet 0/2 - 3
+switchport mode access
+switchport access vlan 14
+exit
+exit
+```
+![alt text](image-16.png)
+
+## SW_PROD_ACC
+
+```
+configure terminal
+interface FastEthernet 0/1
+switchport mode access
+switchport access vlan 34
+exit
+exit
+```
+
+![alt text](image-17.png)
+
+### Comprobar
+
+En la tabla derecha del nombre de la VLAN listado los puertos que se asignaron (Fa0/2, Fa0/3). Esto significa que esos puertos ya son exclusivos de esa red.
+
+```
+show vlan brief
+```
+
+![alt text](image-18.png)
