@@ -61,3 +61,18 @@ Usa Cable de Cobre Cruzado para conectar el HUB_LEGACY (Port 0) al SW_PROD_ACC(F
 Cobre Directo para conectar las 3 máquinas a los puertos restantes del HUB_LEGACY
 
 Enlace al Core: Cable de Cobre Directo de SW_PROD_ACC (Gigabit0/1) a SW_CORE (Gigabit1/0/6).
+
+# Configuraciones 
+
+# SW_CORE
+
+'''
+
+enable
+configure terminal
+hostname SW_CORE
+vtp mode server
+vtp domain Smart_3
+vtp password proyecto12S2026
+
+'''
