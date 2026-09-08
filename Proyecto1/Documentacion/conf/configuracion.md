@@ -129,3 +129,180 @@ switchport trunk native vlan 94
 exit
 exit
 ```
+
+![alt text](image-2.png)
+
+## SW_ID_DIST
+
+```
+enable
+configure terminal
+hostname SW_ID_DIST
+vtp mode client
+vtp domain Smart_3
+vtp password proyecto12S2026
+interface range GigabitEthernet 0/1 - 2
+switchport mode trunk
+switchport trunk native vlan 94
+exit
+exit
+```
+
+![alt text](image-3.png)
+
+## SW_CORP_DIST
+
+```
+enable
+configure terminal
+hostname SW_CORP_DIST
+vtp mode client
+vtp domain Smart_3
+vtp password proyecto12S2026
+interface GigabitEthernet 0/1
+switchport mode trunk
+switchport trunk native vlan 94
+exit
+exit
+```
+
+![alt text](image-4.png)
+
+## SW_PROD_ACC
+
+```
+enable
+configure terminal
+hostname SW_PROD_ACC
+vtp mode client
+vtp domain Smart_3
+vtp password proyecto12S2026
+interface GigabitEthernet 0/1
+switchport mode trunk
+switchport trunk native vlan 94
+exit
+exit
+```
+
+![alt text](image-5.png)
+
+## SW_ID_DIST 
+
+Configurar los puertos del switch de distribución que apuntan hacia las alas.
+
+```
+configure terminal
+interface range FastEthernet 0/23 - 24
+switchport mode trunk
+switchport trunk native vlan 94
+exit
+```
+
+## SW_ID_ALA_A
+
+```
+enable
+configure terminal
+hostname SW_ID_ALA_A
+vtp mode client
+vtp domain Smart_3
+vtp password proyecto12S2026
+interface FastEthernet 0/23
+switchport mode trunk
+switchport trunk native vlan 94
+interface FastEthernet 0/22
+switchport mode trunk
+switchport trunk native vlan 94
+exit
+exit
+```
+
+![alt text](image-6.png)
+
+## SW_ID_ALA_B
+
+```
+enable
+configure terminal
+hostname SW_ID_ALA_B
+vtp mode client
+vtp domain Smart_3
+vtp password proyecto12S2026
+interface FastEthernet 0/24
+switchport mode trunk
+switchport trunk native vlan 94
+interface FastEthernet 0/22
+switchport mode trunk
+switchport trunk native vlan 94
+exit
+exit
+```
+
+![alt text](image-7.png)
+
+## SW_CORP_DIST
+
+conectar el switch de distribución con sus dos alas.
+
+```
+enable
+configure terminal
+interface range FastEthernet 0/1 - 2
+switchport mode trunk
+switchport trunk native vlan 94
+exit
+```
+
+![alt text](image-8.png)
+
+## SW_CORP_ALA1
+
+```
+enable
+configure terminal
+hostname SW_CORP_ALA1
+vtp mode client
+vtp domain Smart_3
+vtp password proyecto12S2026
+interface FastEthernet 0/1
+switchport mode trunk
+switchport trunk native vlan 94
+interface FastEthernet 0/24
+switchport mode trunk
+switchport trunk native vlan 94
+exit
+exit
+```
+
+![alt text](image-9.png)
+
+## SW_CORP_ALA2
+
+```
+enable
+configure terminal
+hostname SW_CORP_ALA2
+vtp mode client
+vtp domain Smart_3
+vtp password proyecto12S2026
+interface FastEthernet 0/1
+switchport mode trunk
+switchport trunk native vlan 94
+interface FastEthernet 0/24
+switchport mode trunk
+switchport trunk native vlan 94
+exit
+exit
+```
+
+![alt text](image-10.png)
+
+### Comprobar Alas
+En cada Switch de las Alas del Area 3 y 2 colocar
+```
+enable
+show vlan brief
+show interfaces trunk
+```
+
+![alt text](image-11.png)
