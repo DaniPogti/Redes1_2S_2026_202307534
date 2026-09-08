@@ -401,3 +401,7 @@ show vlan brief
 ```
 
 ![alt text](image-18.png)
+
+# EtherChannel, Spanning Tree y Seguridad
+
+LACP para la agregación de enlaces y PVST para el protocolo Spanning Tree
