@@ -402,6 +402,290 @@ show vlan brief
 
 ![alt text](image-18.png)
 
-# EtherChannel, Spanning Tree y Seguridad
+# EtherChannel, Spanning Tree y Seguridad Fase 4
 
 LACP para la agregación de enlaces y PVST para el protocolo Spanning Tree
+
+Dos lugares donde se puso doble cable para aumentar el ancho de banda y tener redundancia: del Servidor al Core, y de I+D al Core. Se amarrar esos cables para que funcionen como una sola súper autopista usando LACP
+
+Importante: Crear primero la interfaz virtual (port-channel), configurarla como troncal con su VLAN nativa, y hasta el final meter los puertos físicos al grupo.
+
+## Configuración de EtherChannel (LACP)
+## Enlace 1: Core a Servidores (Grupo 1)
+## SW_CORE
+
+```
+enable
+configure terminal
+interface port-channel 1
+switchport mode trunk
+switchport trunk native vlan 94
+exit
+interface range GigabitEthernet 1/0/1 - 2
+channel-group 1 mode active
+no shutdown
+exit
+exit
+```
+La palabra active es la que le dice al switch que use el protocolo LACP obligatoriamente
+![alt text](image-29.png)
+
+## SW_ACCESO_SRV
+
+```
+enable
+configure terminal
+interface port-channel 1
+switchport mode trunk
+switchport trunk native vlan 94
+exit
+interface range GigabitEthernet 0/1 - 2
+channel-group 1 mode active
+no shutdown
+exit
+exit
+```
+![alt text](image-30.png)
+
+## Enlace 2: Core a Centro I+D (Grupo 2)
+
+## SW_CORE
+```
+enable
+configure terminal
+interface port-channel 2
+switchport mode trunk
+switchport trunk native vlan 94
+exit
+interface range GigabitEthernet 1/0/3 - 4
+channel-group 2 mode active
+no shutdown
+exit
+exit
+```
+
+![alt text](image-31.png)
+
+## SW_ID_DIST
+
+```
+enable
+configure terminal
+interface port-channel 2
+switchport mode trunk
+switchport trunk native vlan 94
+exit
+interface range GigabitEthernet 0/1 - 2
+channel-group 2 mode active
+no shutdown
+exit
+exit
+```
+
+![alt text](image-32.png)
+
+## Spanning Tree (PVST) y Root Bridge
+
+Justificacion: Se eligió el SW_CORE como Root Bridge para todas las VLANs porque es el equipo multicapa central y el que tiene mayor capacidad de procesamiento. De esta forma, aseguramos que el tráfico de todos los edificios fluya de la manera más directa y óptima hacia los servidores sin dar rodeos innecesarios
+
+## SW_CORE
+```
+enable
+configure terminal
+spanning-tree mode pvst
+spanning-tree vlan 14,24,34,44,54,94 root primary
+exit
+exit
+```
+![alt text](image-33.png)
+
+## Seguridad Básica (Banner MOTD)
+Mensaje del día exigido en los switches de distribución.
+
+## SW_ID_DIST
+
+Ahora configurar un mensaje del día MOTD en todos los switches de distribución con el formato: Acceso Restringido - TechPark_[carnet].
+Los switches de distribución en la red son los que reparten hacia las alas.
+
+```
+enable
+configure terminal
+banner motd #Acceso Restringido - TechPark_202307534#
+exit
+exit
+```
+![alt text](image-34.png)
+
+## SW_CORP_DIST
+
+```
+enable
+configure terminal
+banner motd #Acceso Restringido - TechPark_202307534#
+exit
+exit
+```
+![alt text](image-35.png)
+
+NOta: Los símbolos # al principio y al final solo sirven para indicarle al switch dónde empieza y dónde termina el mensaje, no se verán en la pantalla
+
+
+## Evidencia 
+
+Tienen que salir dos grupos Po1 y Po2. A la par debe decir (SU) que significa Layer 2 e In Use, y en protocolo debe decir LACP.
+```
+show etherchannel summary
+```
+![alt text](image-36.png)
+
+Se tiene que ver la informacion de las VLANs. En la sección de cada VLAN (ej. VLAN0014) debe decir claramente la frase: This bridge is the root.
+```
+show spanning-tree
+```
+
+
+## correccion de errores si la coneccion falla en SW_CORE
+
+SW_CORE
+```
+configure terminal
+interface port-channel 1
+switchport mode trunk
+switchport trunk native vlan 94
+interface port-channel 2
+switchport mode trunk
+switchport trunk native vlan 94
+exit
+```
+
+SW_ACCESO_SRV
+```
+enable
+configure terminal
+interface port-channel 1
+switchport mode trunk
+switchport trunk native vlan 94
+exit
+```
+
+SW_ID_DIST
+```
+enable
+configure terminal
+interface port-channel 2
+switchport mode trunk
+switchport trunk native vlan 94
+exit
+```
+
+### reiniciar 
+
+```
+SW_CORE
+enable
+configure terminal
+interface range GigabitEthernet 1/0/1 - 4
+shutdown
+no shutdown
+exit
+exit
+```
+
+SW_ACCESO_SRV
+```
+enable
+configure terminal
+interface range GigabitEthernet 0/1 - 2
+shutdown
+no shutdown
+exit
+exit
+```
+
+SW_ID_DIST
+```
+enable
+configure terminal
+interface range GigabitEthernet 0/1 - 2
+shutdown
+no shutdown
+exit
+exit
+```
+
+### Solucion definitiva
+
+#### SW_CORE
+
+```
+enable
+configure terminal
+! 1. Sacamos los puertos del grupo y borramos el grupo fallido
+interface range GigabitEthernet 1/0/1 - 2
+no channel-group
+exit
+no interface port-channel 1
+
+! 2. Creamos el grupo vacío y lo preparamos PRIMERO
+interface port-channel 1
+switchport mode trunk
+switchport trunk native vlan 94
+exit
+
+! 3. Metemos los cables y los encendemos
+interface range GigabitEthernet 1/0/1 - 2
+channel-group 1 mode active
+no shutdown
+exit
+exit
+```
+
+#### SW_ACCESO_SRV
+
+```
+enable
+configure terminal
+interface range GigabitEthernet 0/1 - 2
+no channel-group
+exit
+no interface port-channel 1
+
+interface port-channel 1
+switchport mode trunk
+switchport trunk native vlan 94
+exit
+
+interface range GigabitEthernet 0/1 - 2
+channel-group 1 mode active
+no shutdown
+exit
+exit
+```
+
+# 5 Analisis de tramas
+
+## Preparar el Modo Simulación y el Filtro
+
+Ir a la esquina inferior derecha de Packet Tracer y hacer clic en el ícono del cronómetro (o presionar Shift + S) para pasar de Realtime a Simulation. En el panel de Simulación, hacer clic en el botón Edit Filters. Desmarcar la casilla Show All/None para limpiar todo, ir a la pestaña Misc y marcar únicamente las casillas STP y VTP. Cerrar esa ventanita.
+
+## Capturar y guardar la trama STP
+
+Hacer clic en el botón de Play (o la flecha de Capture/Forward). Se van a ver sobres de colores viajando. Hacer clic en un sobre de STP. Ir a la pestaña Inbound PDU Details. Ver el bloque STP BPDU. 
+
+![alt text](image-37.png)
+![alt text](image-38.png)
+
+## Forzar una actualización VTP
+
+A diferencia de STP que envía paquetes todo el tiempo, VTP solo envía paquetes cuando hay un cambio en las VLANs. Se tiene que forzar un sobre VTP y poder capturarlo, entra a la consola del SW_CORE y crear una VLAN de prueba rápida y borrarla:
+
+```
+configure terminal
+vlan 999
+no vlan 999
+exit
+```
+
+## Detener simulacion 
+
+Clic en el reloj de la esquina inferior derecha (o presionar Shift + R) para regresar al modo Realtime.
