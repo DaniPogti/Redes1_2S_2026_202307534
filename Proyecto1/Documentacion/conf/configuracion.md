@@ -689,3 +689,103 @@ exit
 ## Detener simulacion 
 
 Clic en el reloj de la esquina inferior derecha (o presionar Shift + R) para regresar al modo Realtime.
+
+# 6 Configuracion del enrutamiento y las direcciones IP
+Tabla de IPs específica, uso un esquema estándar usando el número de cada VLAN (por ejemplo, 192.168.14.0/24 para la VLAN 14).
+
+## Activar el Core 
+los switches Multicapa vienen con la función de router apagada. 
+
+### SW_CORE
+
+```
+enable
+configure terminal
+ip routing
+```
+ip routing que permite que las VLANs se comuniquen entre ellas
+
+## Crear las Puertas de Enlace (Gateways)
+Dar una dirección IP al Core en cada VLAN. Esta IP será el Default Gateway (Puerta de enlace) de las PCs y servidores.
+
+### SW_CORE
+
+```
+interface vlan 14
+ip address 192.168.14.1 255.255.255.0
+no shutdown
+interface vlan 24
+ip address 192.168.24.1 255.255.255.0
+no shutdown
+interface vlan 34
+ip address 192.168.34.1 255.255.255.0
+no shutdown
+interface vlan 44
+ip address 192.168.44.1 255.255.255.0
+no shutdown
+interface vlan 54
+ip address 192.168.54.1 255.255.255.0
+no shutdown
+exit
+exit
+```
+
+## Asignar IPs a los Dispositivos Finales
+
+ir a cada PC y Servidor en Packet Tracer (clic en la PC > pestaña Desktop > IP Configuration) y ponerles sus datos según el área:
+
+### Area 1 centro de datos (VLAN 44 - Servidores)
+Formato Dispositivo Direccion IP (IPv4 Address)
+
+- SRV_1	192.168.44.10
+- SRV_2	192.168.44.11
+- SRV_3	192.168.44.12   
+- SRV_4	192.168.44.13
+
+### Area 2 Centro I+D (VLAN 14 - Investigacion)
+
+Default Gateway: 192.168.24.1
+
+- PC_ID_1	192.168.24.10
+- PC_ID_2	192.168.24.11
+- PC_ID_3	192.168.24.12
+- PC_ID_4	192.168.24.13
+- PC_ID_5	192.168.24.14
+- PC_ID_6	192.168.24.15
+- PC_ID_7	192.168.24.16
+- PC_ID_8	192.168.24.17
+
+### Edificio Corporativo
+Esta área tiene dos redes distintas Gerencia y Visitantes por lo que llevan Gateways diferentes.
+
+#### Gerencia (VLAN 14)
+Default Gateway: 192.168.14.1
+
+- PC8  192.168.14.10 Ala 1
+- PC9  192.168.14.11 Ala 1
+- PC10 192.168.14.12 Ala 2
+- PC11 192.168.14.13 Ala 2
+
+#### Visitantes (VLAN 54)
+Default Gateway: 192.168.54.1
+Las laptops deben tener el módulo inalámbrico "WPC300N" encendido y conectadas al Access Point
+
+- Laptop0	192.168.54.10
+- Laptop1	192.168.54.11
+
+
+### Area 4 Plnata de Produccion (VLAN 34)
+
+Default Gateway: 192.168.34.1
+
+- PC-PT MAQ_1 192.168.34.10
+- PC-PT MAQ_2 192.168.34.11
+- PC-PT MAQ_3 192.168.34.12
+
+## Pruebas
+
+Desde un dispositivo
+```
+ping 192.168.44.10
+ping ip del dispositivo
+```
