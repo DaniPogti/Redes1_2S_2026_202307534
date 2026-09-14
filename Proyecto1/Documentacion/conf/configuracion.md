@@ -736,6 +736,7 @@ ir a cada PC y Servidor en Packet Tracer (clic en la PC > pestaña Desktop > IP 
 
 ### Area 1 centro de datos (VLAN 44 - Servidores)
 Formato Dispositivo Direccion IP (IPv4 Address)
+Default Gateway: 192.168.44.1
 
 - SRV_1	192.168.44.10
 - SRV_2	192.168.44.11
