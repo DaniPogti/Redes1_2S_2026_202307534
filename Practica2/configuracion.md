@@ -65,8 +65,31 @@ Switches 350 para el nucleo/distribucion y 2960 para el acceso de host
 
 ### Nucleo de alta criticidad Malla parcial
 
-    Zona 5 (Seguridad - SW5_Core): Al ser el cerebro de la red, utilizaremos un switch multicapa Cisco 3560. Estará interconectado con la Zona 1 y la Zona 4.   Zona 1 (Comercial - SW1_Main): Switch Cisco 2960. Se conectará hacia la Zona 5 mediante 2 enlaces físicos paralelos (preparados para EtherChannel) debido a su alto volumen de tráfico. Además, tendrá un enlace físico directo hacia la Zona 4 para cerrar el anillo de redundancia. (Nota: Para conectar 60 hosts, este switch principal deberá conectarse en cascada a otros dos o tres switches 2960 dentro de su misma zona).   Zona 4 (Corporativa - SW4_Main): Switch Cisco 2960. Se conectará hacia la Zona 5 con 2 enlaces físicos paralelos (EtherChannel) por el tráfico pesado, y mantendrá el enlace de respaldo hacia la Zona 1. 
+    - Zona 5 (Seguridad - SW5_Core): Al ser el cerebro de la red, utilizaremos un switch multicapa Cisco 3560. Estará interconectado con la Zona 1 y la Zona 4.   
 
+    - Zona 1 (Comercial - SW1_Main): Switch Cisco 2960. Se conectará hacia la Zona 5 mediante 2 enlaces físicos paralelos (preparados para EtherChannel) debido a su alto volumen de tráfico. Además, tendrá un enlace físico directo hacia la Zona 4 para cerrar el anillo de redundancia. (Nota: Para conectar 60 hosts, este switch principal deberá conectarse en cascada a otros dos o tres switches 2960 dentro de su misma zona).   
+
+    - Zona 4 (Corporativa - SW4_Main): Switch Cisco 2960. Se conectará hacia la Zona 5 con 2 enlaces físicos paralelos (EtherChannel) por el tráfico pesado, y mantendrá el enlace de respaldo hacia la Zona 1. 
+
+### Zonas Secundarias Estrella
+
+    -Zona 2 (Gastronómica - SW2_Main): Switch Cisco 2960. Se conectará mediante un único enlace físico al switch de la Zona 1, ya que su criticidad es media y un enlace simple es suficiente. (Requerirá interconectar al menos dos 2960 para alcanzar los 28 hosts).   
+
+    -Zona 3 (Residencial - SW3_Main): Switch Cisco 2960. Se conectará mediante un único enlace físico al switch de la Zona 4, dado su tráfico aislado y predecible.
+
+## Justificacion de Diseño 
+
+    -Topología Híbrida: combinar al menos 2 tipos de topologías. La malla parcial central garantiza que si un enlace o switch principal falla entre las zonas 1, 4 o 5, el tráfico encontrará una ruta alternativa por el protocolo STP que se configurara después. La topología de estrella para las zonas 2 y 3 ahorra puertos y cables donde la redundancia extrema no está justificada económicamente.   
+    
+    -Alta Disponibilidad: Las zonas críticas (1, 4 y 5) cuentan con múltiples caminos y al menos 2 enlaces físicos hacia el núcleo, cumpliendo estrictamente la condición operativa.   
+    
+    -Carga de Tráfico: Las zonas comerciales y corporativas tienen cables dobles hacia la zona de seguridad. Al agruparlos lógicamente (EtherChannel), aumentaremos el ancho de banda disponible, creando mejores "puntos de acceso" a la red. 
+
+## Dominios de COlision
+
+    En redes con switches puros (sin hubs), cada puerto del switch delimita un único dominio de colisión.
+
+    Por lo tanto, si en la Zona 1 tenemos 60 hosts conectados a puertos FastEthernet individuales, existirán 60 dominios de colisión distintos (más los dominios correspondientes a los puertos troncales entre switches). Esta segmentación micro-física es la adecuada porque elimina las colisiones de red, otorgando ancho de banda dedicado a cada dispositivo de Cayalá y evitando retransmisiones.
 
 
 # Fase 3: 
