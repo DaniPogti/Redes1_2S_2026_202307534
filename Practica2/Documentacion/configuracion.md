@@ -546,4 +546,99 @@ show etherchannel summary
 ```
 
 # Fase 5: Direccionamiento IP y Verificación
-# Fase 6: DOcu
+
+Asignar direcciones IP y su respectivo default gateway (puerta de enlace predeterminada) a todos los hosts de la topología.
+
+## Definir el esquema de subredes 
+Diseño de red
+
+Para mantener el orden, se aocia el tercer octeto de la dirección IP con el número de la VLAN utilizando una máscara de subred estándar de 24 bits (255.255.255.0). El default gateway será siempre la primera IP (.1).
+
+* VLAN 14 (Comercial): Red 192.168.14.0 | Gateway 192.168.14.1
+
+* VLAN 24 (Gastronómica): Red 192.168.24.0 | Gateway 192.168.24.1
+
+* VLAN 34 (Residencial): Red 192.168.34.0 | Gateway 192.168.34.1
+
+* VLAN 44 (Corporativa): Red 192.168.44.0 | Gateway 192.168.44.1
+
+* VLAN 54 (Seguridad): Red 192.168.54.0 | Gateway 192.168.54.1
+
+## Asignar las IPs a las PCs
+
+### Zona 1 (Comercial - VLAN 14)
+
+* PC 1: IPv4 Address: 192.168.14.10, Subnet Mask: 255.255.255.0, Default Gateway: 192.168.14.1
+* PC 2: IPv4 Address: 192.168.14.11, Subnet Mask: 255.255.255.0, Default Gateway: 192.168.14.1
+
+### Zona 2 (Gastronómica - VLAN 24)
+
+* PC 3: IPv4 Address: 192.168.24.10, Subnet Mask: 255.255.255.0, Default Gateway: 192.168.24.1
+* PC 4: IPv4 Address: 192.168.24.11, Subnet Mask: 255.255.255.0, Default Gateway: 192.168.24.1
+
+### Zona 3 (Residencial - VLAN 34)
+
+* PC 5: IPv4 Address: 192.168.34.10, Subnet Mask: 255.255.255.0, Default Gateway: 192.168.34.1
+* PC 6: IPv4 Address: 192.168.34.11, Subnet Mask: 255.255.255.0, Default Gateway: 192.168.34.1
+
+### Zona 4 (Corporativa - VLAN 44)
+
+* PC 7: IPv4 Address: 192.168.44.10, Subnet Mask: 255.255.255.0, Default Gateway: 192.168.44.1
+* PC 8: IPv4 Address: 192.168.44.11, Subnet Mask: 255.255.255.0, Default Gateway: 192.168.44.1
+
+### Zona 5 (Seguridad - VLAN 54)
+
+* PC 9: IPv4 Address: 192.168.54.10, Subnet Mask: 255.255.255.0, Default Gateway: 192.168.54.1
+* PC 10: IPv4 Address: 192.168.54.11, Subnet Mask: 255.255.255.0, Default Gateway: 192.168.54.1 
+
+## habilitar Enrutamiento y crear SVIs
+
+### SW5_CORE
+
+Activar la funcion de router (ip routing) y se le asigna a cada VLAN la dirección IP que configuraste como Default Gateway en las PCs.
+
+```
+configure terminal
+ip routing
+
+interface vlan 14
+ ip address 192.168.14.1 255.255.255.0
+ no shutdown
+exit
+
+interface vlan 24
+ ip address 192.168.24.1 255.255.255.0
+ no shutdown
+exit
+
+interface vlan 34
+ ip address 192.168.34.1 255.255.255.0
+ no shutdown
+exit
+
+interface vlan 44
+ ip address 192.168.44.1 255.255.255.0
+ no shutdown
+exit
+
+interface vlan 54
+ ip address 192.168.54.1 255.255.255.0
+ no shutdown
+exit
+```
+## Capturar la tabla de ruteo
+En SW5_CORE 
+
+```
+show ip route
+```
+![alt text](image-29.png)
+
+## Verificar conectividad total
+
+Command Prompt de la PC1 hacer el ping hacia la Zona 2
+
+```
+ping 192.168.24.10
+```
+![alt text](image-28.png)
