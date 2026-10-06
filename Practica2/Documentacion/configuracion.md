@@ -335,5 +335,215 @@ show vlan brief en el SW2_MAIN o SW3_MAIN. Si se ven las VLANs 14, 24, 34, 44 y 
 ![alt text](image-18.png)
 
 # Fase 4: Resiliencia y Agregación de Enlaces (STP y EtherChannel)
+
+## Habilitar Rapid PVST
+En los 5 switches
+implementar Rapid PVST+ en todos los switches para evitar bucles de capa 2
+
+```
+enable
+configure terminal
+spanning-tree mode rapid-pvst
+exit
+```
+![alt text](image-19.png)
+
+## Configurar Root Bridge por Zona
+Individual por switch
+switch principal de cada zona sea el root bridge para su VLAN correspondiente mediante la configuración explícita de su prioridad.
+
+### En SW1_MAIN (Zona 1)
+```
+configure terminal
+spanning-tree vlan 14 priority 4096
+exit
+```
+![alt text](image-20.png)
+### En SW2_MAIN (Zona 2)
+```
+configure terminal
+spanning-tree vlan 24 priority 4096
+exit
+```
+![alt text](image-21.png)
+### En SW3_MAIN (Zona 3)
+```
+configure terminal
+spanning-tree vlan 34 priority 4096
+exit
+```
+![alt text](image-22.png)
+### En SW4_MAIN (Zona 4)
+```
+configure terminal
+spanning-tree vlan 44 priority 4096
+exit
+```
+![alt text](image-23.png)
+### En SW5_CORE (Zona 5)
+```
+configure terminal
+spanning-tree vlan 54 priority 4096
+exit
+```
+![alt text](image-24.png)
+
+## Configurar EtherChannel con LACP
+En SW5, SW1 y SW4
+el protocolo de negociación obligatorio a utilizar para EtherChannel es LACP (IEEE 802.3ad). Agrupar los enlaces paralelos del núcleo.
+
+### SW5_CORE
+```
+configure terminal
+interface range FastEthernet 0/1-2
+ channel-group 1 mode active
+exit
+interface range FastEthernet 0/3-4
+ channel-group 2 mode active
+exit
+```
+![alt text](image-25.png)
+
+### SW1_MAIN (conecta al núcleo en Fa0/1-2)
+```
+configure terminal
+interface range FastEthernet 0/1-2
+ channel-group 1 mode active
+exit
+```
+![alt text](image-26.png)
+
+### En SW4_MAIN (conecta al núcleo en Fa0/3-4)
+```
+configure terminal
+interface range FastEthernet 0/3-4
+ channel-group 2 mode active
+exit
+```
+![alt text](image-27.png)
+
+## Comprobar
+Para verificar que EtherChannel se formó correctamente, puedes ejecutar el comando show etherchannel summary en el SW5_CORE. Se tiene que ver los grupos Po1 y Po2 con el estado (SU) (Layer 2 In-Use) y el protocolo LACP. 
+
+## Problemas y solucion
+
+### SW5_CORE
+```
+configure terminal
+no interface port-channel 1
+no interface port-channel 2
+
+interface range FastEthernet 0/1-4
+ no switchport trunk allowed vlan
+ no switchport trunk native vlan
+ no switchport mode trunk
+ no switchport trunk encapsulation dot1q
+ no channel-group 1 mode active
+ no channel-group 2 mode active
+exit
+
+interface range FastEthernet 0/1-2
+ channel-group 1 mode active
+exit
+
+interface range FastEthernet 0/3-4
+ channel-group 2 mode active
+exit
+
+interface port-channel 1
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 14,24,34,44,54,99
+exit
+
+interface port-channel 2
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 14,24,34,44,54,99
+exit
+```
+este funciono
+```
+configure terminal
+interface range FastEthernet 0/1-4
+ no shutdown
+exit
+interface port-channel 1
+ no shutdown
+exit
+interface port-channel 2
+ no shutdown
+exit
+```
+### SW1_MAIN
+```
+configure terminal
+no interface port-channel 1
+
+interface range FastEthernet 0/1-2
+ no switchport trunk allowed vlan
+ no switchport trunk native vlan
+ no switchport mode trunk
+ no channel-group 1 mode active
+ channel-group 1 mode active
+exit
+
+interface port-channel 1
+ switchport mode trunk
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 14,24,34,44,54,99
+exit
+```
+
+este funciono
+```
+configure terminal
+interface range FastEthernet 0/1-2
+ no shutdown
+exit
+interface port-channel 1
+ no shutdown
+exit
+```
+
+### SW4_MAIN
+```
+configure terminal
+no interface port-channel 2
+
+interface range FastEthernet 0/3-4
+ no switchport trunk allowed vlan
+ no switchport trunk native vlan
+ no switchport mode trunk
+ no channel-group 2 mode active
+ channel-group 2 mode active
+exit
+
+interface port-channel 2
+ switchport mode trunk
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 14,24,34,44,54,99
+exit
+```
+
+
+este funciono
+```
+configure terminal
+interface range FastEthernet 0/3-4
+ no shutdown
+exit
+interface port-channel 2
+ no shutdown
+exit
+```
+
+### Probar
+```
+show etherchannel summary
+```
+
 # Fase 5: Direccionamiento IP y Verificación
 # Fase 6: DOcu
