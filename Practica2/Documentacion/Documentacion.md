@@ -232,3 +232,6 @@ Prueba de Ping entre zonas:
 Ping desde PC1 (Zona 1 - 192.168.14.10) hacia PC3 (Zona 2 - 192.168.24.10).
 
 El ping fue exitoso, verificando la conectividad total inter-VLAN gracias a las SVI.
+
+![alt text](image-30.png)
+![alt text](image-31.png)
